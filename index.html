@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FREM™ 家庭风险指数测评 | 免费测算你的家庭保障缺口</title>
+<meta name="description" content="用工程化方法量化家庭风险结构，3分钟测出你的FREM™风险指数，专业诊断报告免费获取。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Variables ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --dark:   #0D1F2D;
+  --mid:    #1A3550;
+  --teal:   #00897B;
+  --accent: #00B894;
+  --gold:   #D97706;
+  --amber:  #F59E0B;
+  --red:    #DC2626;
+  --orange: #EA580C;
+  --blue:   #1D4ED8;
+  --grey1:  #F5F7FA;
+  --grey2:  #E8ECF0;
+  --grey3:  #94A3B8;
+  --white:  #FFFFFF;
+
+  /* risk level colors */
+  --safe:   #059669;
+  --mild:   #D97706;
+  --mid-r:  #EA580C;
+  --high:   #DC2626;
+  --crit:   #7F1D1D;
+
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(13,31,45,.10);
+  --shadow-lg: 0 8px 40px rgba(13,31,45,.18);
+}
+
+body {
+  font-family: 'Syne', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #F0F4F8;
+  color: var(--dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Typography ─────────────────────────────────────────────────────── */
+h1, h2, h3 { font-family: 'DM Serif Display', serif; }
+
+/* ── Layout ─────────────────────────────────────────────────────────── */
+.container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+
+/* ── Hero Header ────────────────────────────────────────────────────── */
+.hero {
+  background: var(--dark);
+  padding: 48px 0 56px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse 80% 60% at 20% 50%, rgba(0,184,148,.12) 0%, transparent 70%),
+              radial-gradient(ellipse 50% 80% at 80% 20%, rgba(0,137,123,.08) 0%, transparent 60%);
+}
+.hero::after {
+  content: 'FREM';
+  position: absolute; right: -20px; top: 50%; transform: translateY(-50%);
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(100px, 20vw, 220px);
+  color: rgba(255,255,255,.03);
+  letter-spacing: -8px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.hero-inner { position: relative; z-index: 1; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,184,148,.15); border: 1px solid rgba(0,184,148,.3);
+  color: var(--accent); font-size: 12px; font-weight: 700;
+  padding: 6px 14px; border-radius: 100px; letter-spacing: .06em;
+  margin-bottom: 20px; text-transform: uppercase;
+}
+.hero-badge::before { content: '●'; font-size: 8px; }
+.hero h1 {
+  font-size: clamp(32px, 6vw, 54px);
+  color: var(--white); line-height: 1.1;
+  margin-bottom: 16px;
+}
+.hero h1 span { color: var(--accent); }
+.hero p {
+  color: var(--grey3); font-size: 16px; line-height: 1.7;
+  max-width: 560px; margin-bottom: 28px;
+  font-family: 'Syne', sans-serif;
+}
+.hero-stats {
+  display: flex; gap: 32px; flex-wrap: wrap;
+}
+.hero-stat { color: var(--grey3); font-size: 13px; }
+.hero-stat strong {
+  display: block; color: var(--white);
+  font-size: 22px; font-weight: 800;
+  font-family: 'DM Serif Display', serif;
+}
+
+/* ── Progress Bar ───────────────────────────────────────────────────── */
+.progress-wrap {
+  background: var(--mid); padding: 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  position: sticky; top: 0; z-index: 100;
+}
+.progress-inner {
+  display: flex; align-items: center; gap: 0;
+  max-width: 860px; margin: 0 auto;
+}
+.step-tab {
+  flex: 1; padding: 14px 4px; text-align: center;
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  color: var(--grey3); cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all .25s; text-transform: uppercase;
+  position: relative;
+}
+.step-tab.active { color: var(--accent); border-color: var(--accent); }
+.step-tab.done { color: var(--white); border-color: rgba(0,184,148,.4); }
+.step-tab .step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: rgba(255,255,255,.1); font-size: 10px;
+  margin-right: 6px; vertical-align: middle;
+}
+.step-tab.active .step-num { background: var(--accent); color: var(--dark); }
+.step-tab.done .step-num { background: rgba(0,184,148,.3); color: var(--accent); }
+
+/* ── Main Card ──────────────────────────────────────────────────────── */
+.main-card {
+  background: var(--white); border-radius: 0 0 var(--radius) var(--radius);
+  box-shadow: var(--shadow-lg); margin-bottom: 60px;
+  overflow: hidden;
+}
+
+/* ── Step Content ───────────────────────────────────────────────────── */
+.step-content { display: none; }
+.step-content.active { display: block; }
+
+.step-header {
+  padding: 36px 40px 24px;
+  border-bottom: 1px solid var(--grey2);
+}
+.step-header h2 {
+  font-size: 26px; color: var(--dark); margin-bottom: 6px;
+}
+.step-header p { color: var(--grey3); font-size: 14px; }
+
+.step-body { padding: 32px 40px; }
+
+/* ── Form Elements ──────────────────────────────────────────────────── */
+.field-group { margin-bottom: 28px; }
+.field-row {
+  display: grid; gap: 20px;
+  grid-template-columns: 1fr 1fr;
+}
+@media(max-width:600px) { .field-row { grid-template-columns: 1fr; } }
+
+label {
+  display: block; font-size: 13px; font-weight: 700;
+  color: var(--mid); margin-bottom: 8px;
+  letter-spacing: .03em;
+}
+label .hint {
+  font-weight: 400; color: var(--grey3);
+  font-size: 12px; margin-left: 6px;
+}
+
+.input-wrap { position: relative; }
+.input-wrap .unit {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--grey3); font-size: 13px; font-weight: 600;
+  pointer-events: none;
+}
+
+input[type="number"], select {
+  width: 100%; height: 52px;
+  border: 2px solid var(--grey2); border-radius: 10px;
+  padding: 0 44px 0 16px;
+  font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600;
+  color: var(--dark); background: var(--grey1);
+  transition: border-color .2s, background .2s;
+  appearance: none; outline: none;
+}
+input[type="number"]:focus, select:focus {
+  border-color: var(--accent); background: var(--white);
+  box-shadow: 0 0 0 3px rgba(0,184,148,.12);
+}
+select { padding-right: 40px; cursor: pointer; }
+.select-wrap { position: relative; }
+.select-wrap::after {
+  content: '▾'; position: absolute; right: 16px; top: 50%;
+  transform: translateY(-50%); color: var(--grey3);
+  pointer-events: none;
+}
+
+/* Radio cards */
+.radio-cards { display: grid; gap: 10px; }
+.radio-cards.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.radio-cards.cols-2 { grid-template-columns: repeat(2, 1fr); }
+@media(max-width:560px) {
+  .radio-cards.cols-3, .radio-cards.cols-2 { grid-template-columns: 1fr 1fr; }
+}
+
+.radio-card {
+  position: relative; cursor: pointer;
+}
+.radio-card input { position: absolute; opacity: 0; }
+.radio-card-body {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 16px 10px;
+  border: 2px solid var(--grey2); border-radius: 10px;
+  background: var(--grey1); transition: all .2s;
+  text-align: center;
+}
+.radio-card input:checked + .radio-card-body {
+  border-color: var(--accent); background: rgba(0,184,148,.06);
+}
+.radio-card-body .icon { font-size: 22px; }
+.radio-card-body .label { font-size: 13px; font-weight: 700; color: var(--dark); }
+.radio-card-body .sub { font-size: 11px; color: var(--grey3); }
+
+/* Section label */
+.section-label {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 800; letter-spacing: .08em;
+  color: var(--grey3); text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.section-label::before {
+  content: ''; display: block;
+  width: 4px; height: 16px; border-radius: 2px;
+  background: var(--accent);
+}
+
+/* ── Navigation Buttons ─────────────────────────────────────────────── */
+.step-nav {
+  padding: 24px 40px;
+  border-top: 1px solid var(--grey2);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px; border-radius: 10px;
+  font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all .2s; border: none; outline: none;
+  letter-spacing: .02em;
+}
+.btn-primary {
+  background: var(--accent); color: var(--dark);
+}
+.btn-primary:hover { background: #00a884; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,184,148,.3); }
+.btn-secondary {
+  background: transparent; color: var(--grey3);
+  border: 2px solid var(--grey2);
+}
+.btn-secondary:hover { border-color: var(--grey3); color: var(--dark); }
+.btn-lg { padding: 18px 40px; font-size: 16px; }
+.btn svg { width: 18px; height: 18px; }
+
+/* ── Callout boxes ──────────────────────────────────────────────────── */
+.callout {
+  border-radius: 10px; padding: 16px 20px;
+  margin-bottom: 20px; font-size: 13px; line-height: 1.6;
+  border-left: 4px solid;
+}
+.callout-info { background: rgba(29,78,216,.06); border-color: var(--blue); color: var(--blue); }
+.callout-warn { background: rgba(220,38,38,.06); border-color: var(--red); color: var(--red); }
+.callout-tip  { background: rgba(0,184,148,.06); border-color: var(--accent); color: var(--teal); }
+
+/* ── Results ────────────────────────────────────────────────────────── */
+#results { display: none; }
+#results.active { display: block; }
+
+.results-hero {
+  padding: 48px 40px;
+  background: linear-gradient(135deg, var(--dark) 0%, var(--mid) 100%);
+  position: relative; overflow: hidden;
+}
+.results-hero::before {
+  content: '';
+  position: absolute; right: -60px; top: -60px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,184,148,.15) 0%, transparent 70%);
+}
+
+.score-display {
+  display: flex; align-items: center; 
+  justify-content: center; /* 添加这一行：实现水平居中 */
+  gap: 40px; flex-wrap: wrap;
+  position: relative; z-index: 1;
+}
+
+.score-circle {
+  width: 140px; height: 140px; border-radius: 50%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative; flex-shrink: 0;
+}
+.score-circle svg {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%; transform: rotate(-90deg);
+}
+.score-circle .score-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 44px; color: var(--white); line-height: 1;
+  position: relative; z-index: 1;
+}
+.score-circle .score-max {
+  font-size: 12px; color: var(--grey3); position: relative; z-index: 1;
+}
+
+.score-meta { flex: 1; min-width: 200px; }
+.score-meta h2 {
+  font-size: 28px; color: var(--white); margin-bottom: 8px;
+}
+.score-meta .level-badge {
+  display: inline-block; padding: 6px 16px; border-radius: 100px;
+  font-size: 14px; font-weight: 800; margin-bottom: 14px;
+}
+.score-meta p { color: var(--grey3); font-size: 14px; line-height: 1.6; }
+
+.dim-grid {
+  display: grid; grid-template-columns: repeat(5,1fr); gap: 12px;
+  padding: 32px 40px ; position: relative; z-index: 1;
+  margin-top: -20px;
+  background: linear-gradient(135deg, var(--dark) 0%, var(--mid) 100%);
+}
+@media(max-width:680px) { .dim-grid { grid-template-columns: 1fr 1fr; } }
+
+.dim-card {
+  background: rgba(255,255,255,.08); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 10px; padding: 16px 12px; text-align: center;
+}
+.dim-card .dim-score {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px; line-height: 1; margin-bottom: 4px;
+}
+.dim-card .dim-name { font-size: 11px; color: rgba(255,255,255,.6); margin-bottom: 6px; }
+.dim-card .dim-bar {
+  height: 4px; background: rgba(255,255,255,.15); border-radius: 2px; overflow: hidden;
+}
+.dim-card .dim-bar-fill { height: 100%; border-radius: 2px; transition: width .8s .3s ease-out; }
+.dim-card .dim-level { font-size: 10px; margin-top: 6px; font-weight: 700; }
+
+/* Analysis cards */
+.analysis-section { padding: 32px 40px; }
+.analysis-section h3 { font-size: 22px; margin-bottom: 20px; color: var(--dark); }
+
+.gap-card {
+  border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--grey2); margin-bottom: 16px;
+}
+.gap-card-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px;
+  font-weight: 800; font-size: 14px;
+}
+.gap-card-header .dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.gap-card-body {
+  padding: 16px 20px; background: var(--grey1);
+  font-size: 13px; line-height: 1.7; color: var(--mid);
+}
+.gap-card-body strong { color: var(--dark); }
+
+/* Stress test */
+.stress-section {
+  padding: 0 40px 32px;
+  border-top: 1px solid var(--grey2);
+}
+.stress-section h3 { font-size: 22px; margin: 28px 0 16px; color: var(--dark); }
+.stress-months {
+  display: grid; grid-template-columns: repeat(6,1fr); gap: 8px;
+  margin-bottom: 16px;
+}
+@media(max-width:600px) { .stress-months { grid-template-columns: repeat(3,1fr); } }
+
+.stress-bar-item { text-align: center; }
+.stress-bar-wrap {
+  height: 80px; display: flex; flex-direction: column;
+  justify-content: flex-end; align-items: center;
+  margin-bottom: 6px;
+}
+.stress-bar {
+  width: 32px; border-radius: 4px 4px 0 0;
+  transition: height .8s ease-out;
+  min-height: 4px;
+}
+.stress-bar.positive { background: var(--accent); }
+.stress-bar.negative { background: var(--red); }
+.stress-bar-val { font-size: 11px; font-weight: 700; margin-top: 4px; }
+.stress-bar-month { font-size: 10px; color: var(--grey3); }
+.stress-note {
+  font-size: 12px; color: var(--grey3);
+  padding: 10px 14px; background: var(--grey1);
+  border-radius: 8px; line-height: 1.5;
+}
+
+/* Action plan */
+.action-section { padding: 0 40px 32px; border-top: 1px solid var(--grey2); }
+.action-section h3 { font-size: 22px; margin: 28px 0 16px; color: var(--dark); }
+.action-item {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 16px; border-radius: 10px;
+  border: 1px solid var(--grey2); margin-bottom: 10px;
+  background: var(--grey1);
+}
+.action-num {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; flex-shrink: 0;
+  background: var(--dark); color: var(--accent);
+}
+.action-text strong { display: block; font-size: 14px; margin-bottom: 4px; }
+.action-text span { font-size: 12px; color: var(--grey3); line-height: 1.5; }
+
+/* CTA section */
+.cta-section {
+  background: linear-gradient(135deg, var(--dark), var(--mid));
+  padding: 40px; text-align: center;
+}
+.cta-section h3 { font-size: 26px; color: var(--white); margin-bottom: 10px; }
+.cta-section p { color: var(--grey3); font-size: 14px; margin-bottom: 28px; line-height: 1.6; }
+.cta-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn-ghost {
+  background: transparent; color: var(--accent);
+  border: 2px solid rgba(0,184,148,.4);
+}
+.btn-ghost:hover { background: rgba(0,184,148,.1); border-color: var(--accent); }
+
+/* Pricing cards */
+.pricing-section { padding: 32px 40px; border-top: 1px solid var(--grey2); }
+.pricing-section h3 { font-size: 22px; margin-bottom: 20px; color: var(--dark); }
+.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media(max-width:600px) { .pricing-grid { grid-template-columns: 1fr; } }
+
+.price-card {
+  border-radius: 12px; overflow: hidden;
+  border: 2px solid var(--grey2); transition: all .2s;
+}
+.price-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+.price-card.featured {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(0,184,148,.12);
+}
+.price-card-header { padding: 20px; background: var(--dark); text-align: center; }
+.price-card.featured .price-card-header { background: var(--teal); }
+.price-card-header .price-icon { font-size: 28px; margin-bottom: 6px; }
+.price-card-header .price-name { font-size: 14px; font-weight: 800; color: var(--white); }
+.price-card-header .price-amount {
+  font-family: 'DM Serif Display', serif;
+  font-size: 32px; color: var(--accent); line-height: 1;
+  margin: 6px 0 2px;
+}
+.price-card.featured .price-card-header .price-amount { color: var(--white); }
+.price-card-header .price-sub { font-size: 11px; color: var(--grey3); }
+.price-card-body { padding: 16px; }
+.price-feature {
+  display: flex; gap: 8px; align-items: flex-start;
+  font-size: 12px; color: var(--mid); line-height: 1.4;
+  margin-bottom: 8px;
+}
+.price-feature::before { content: '✓'; color: var(--accent); font-weight: 800; flex-shrink: 0; }
+.price-cta {
+  display: block; text-align: center; padding: 12px;
+  border-radius: 8px; font-size: 13px; font-weight: 800;
+  margin-top: 16px; cursor: pointer; border: none;
+  font-family: 'Syne', sans-serif;
+  background: var(--accent); color: var(--dark);
+  transition: all .2s;
+}
+.price-cta:hover { background: #00a884; }
+
+/* Share bar */
+.share-bar {
+  padding: 20px 40px;
+  background: var(--grey1);
+  border-top: 1px solid var(--grey2);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+.share-bar p { font-size: 13px; color: var(--grey3); }
+.share-btns { display: flex; gap: 8px; }
+.share-btn {
+  padding: 8px 16px; border-radius: 8px;
+  font-size: 12px; font-weight: 700;
+  border: 1px solid var(--grey2); background: var(--white);
+  cursor: pointer; transition: all .2s;
+  font-family: 'Syne', sans-serif;
+}
+.share-btn:hover { border-color: var(--accent); color: var(--teal); }
+
+/* ── Radar Chart Canvas ─────────────────────────────────────────────── */
+.radar-wrap {
+  display: flex; justify-content: center; padding: 0 40px 20px;
+}
+canvas#radarChart { max-width: 320px; width: 100%; }
+
+/* ── Footer ─────────────────────────────────────────────────────────── */
+footer {
+  background: var(--dark); padding: 24px;
+  text-align: center; font-size: 12px; color: var(--grey3);
+}
+footer a { color: var(--accent); text-decoration: none; }
+
+/* ── Tooltip ────────────────────────────────────────────────────────── */
+[data-tip] { position: relative; cursor: help; }
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 8px); left: 50%;
+  transform: translateX(-50%);
+  background: var(--dark); color: var(--white);
+  padding: 8px 12px; border-radius: 8px; font-size: 12px;
+  white-space: nowrap; pointer-events: none; opacity: 0;
+  transition: opacity .2s; z-index: 99;
+  max-width: 240px; white-space: normal; text-align: center;
+}
+[data-tip]:hover::after { opacity: 1; }
+
+/* ── Animations ─────────────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp .4s ease-out forwards; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading { animation: spin 1s linear infinite; }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-badge">FREM™ 家庭风险工程模型 v2.0</div>
+    <h1>3分钟，测出你的<br><span>家庭保障缺口</span></h1>
+    <p>用工程化视角量化家庭风险结构，不是感觉，不是推销，是数据。</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><strong>5</strong>核心维度</div>
+      <div class="hero-stat"><strong>100</strong>分制评分</div>
+      <div class="hero-stat"><strong>7页</strong>完整报告</div>
+      <div class="hero-stat"><strong>免费</strong>基础测评</div>
+    </div>
+  </div>
+</section>
+
+<!-- Progress -->
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="step-tab active" data-step="1">
+      <span class="step-num">1</span>基本信息
+    </div>
+    <div class="step-tab" data-step="2">
+      <span class="step-num">2</span>收入负债
+    </div>
+    <div class="step-tab" data-step="3">
+      <span class="step-num">3</span>资产储备
+    </div>
+    <div class="step-tab" data-step="4">
+      <span class="step-num">4</span>保障现状
+    </div>
+    <div class="step-tab" data-step="5">
+      <span class="step-num">5</span>查看结果
+    </div>
+  </div>
+</div>
+
+<!-- Main Card -->
+<div class="container">
+<div class="main-card">
+
+  <!-- Step 1: 基本信息 -->
+  <div class="step-content active" id="step1">
+    <div class="step-header">
+      <h2>家庭基本信息</h2>
+      <p>了解你的家庭结构，帮助我们准确评估风险优先级</p>
+    </div>
+    <div class="step-body">
+
+      <div class="section-label">家庭结构</div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>主要收入者年龄</label>
+          <div class="input-wrap">
+            <input type="number" id="age" placeholder="35" min="22" max="65" value="">
+            <span class="unit">岁</span>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>配偶年龄 <span class="hint">（无配偶填0）</span></label>
+          <div class="input-wrap">
+            <input type="number" id="spouseAge" placeholder="33" min="0" max="65" value="">
+            <span class="unit">岁</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>职业类型</label>
+        <div class="radio-cards cols-3">
+          <label class="radio-card">
+            <input type="radio" name="occupation" value="stable">
+            <div class="radio-card-body">
+              <span class="icon">🏛️</span>
+              <span class="label">稳定型</span>
+              <span class="sub">公务员/事业单位/央企</span>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="occupation" value="medium" checked>
+            <div class="radio-card-body">
+              <span class="icon">💼</span>
+              <span class="label">中等波动</span>
+              <span class="sub">私企/外企/金融</span>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="occupation" value="high">
+            <div class="radio-card-body">
+              <span class="icon">🚀</span>
+              <span class="label">高波动</span>
+              <span class="sub">互联网/创业/销售/自雇</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>家庭子女情况</label>
+        <div class="radio-cards cols-2">
+          <label class="radio-card">
+            <input type="radio" name="children" value="0" checked>
+            <div class="radio-card-body">
+              <span class="icon">👫</span>
+              <span class="label">暂无子女</span>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="children" value="1">
+            <div class="radio-card-body">
+              <span class="icon">👨‍👩‍👦</span>
+              <span class="label">1个子女</span>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="children" value="2">
+            <div class="radio-card-body">
+              <span class="icon">👨‍👩‍👧‍👦</span>
+              <span class="label">2个及以上</span>
+            </div>
+          </label>
+          
+        </div>
+      </div>
+
+      <div class="callout callout-tip">
+        💡 所有信息仅用于本次测评计算，不上传服务器，不存储个人数据。
+      </div>
+    </div>
+    <div class="step-nav">
+      <span></span>
+      <button class="btn btn-primary" onclick="nextStep(1)">
+        下一步：收入与负债
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 2: 收入负债 -->
+  <div class="step-content" id="step2">
+    <div class="step-header">
+      <h2>收入与负债结构</h2>
+      <p>这两个维度决定了F1和F2的评分，是风险结构的核心变量</p>
+    </div>
+    <div class="step-body">
+
+      <div class="section-label">收入情况</div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>家庭年收入（税后）</label>
+          <div class="input-wrap">
+            <input type="number" id="annualIncome" placeholder="50" min="1" max="5000" value="">
+            <span class="unit">万元</span>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>收入来源数量
+            <span class="hint" data-tip="单一雇主收入稳定性较低，多元化收入（含副业、租金等）可提升F1分数">？</span>
+          </label>
+          <div class="select-wrap">
+            <select id="incomeSource">
+              <option value="1">单一来源（仅工资）</option>
+              <option value="2">2个来源（工资+副业等）</option>
+              <option value="3">3个及以上来源</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">负债情况</div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>房贷余额</label>
+          <div class="input-wrap">
+            <input type="number" id="mortgageBalance" placeholder="0" min="0" max="10000" value="">
+            <span class="unit">万元</span>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>其他贷款余额 <span class="hint">（车贷/消费贷等）</span></label>
+          <div class="input-wrap">
+            <input type="number" id="otherDebt" placeholder="0" min="0" max="1000" value="">
+            <span class="unit">万元</span>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>月供金额（包含房贷和其他贷款）</label>
+          <div class="input-wrap">
+            <input type="number" id="monthlyMortgage" placeholder="0" min="0" max="500" step="0.1" value="">
+            <span class="unit">万元</span>
+          </div>
+        </div>
+      </div>
+      <div class="field-row">
+        
+        <div class="field-group">
+          <label>家庭月总支出（包含月供）</label>
+          <div class="input-wrap">
+            <input type="number" id="monthlyExpense" placeholder="2" min="0.1" max="100" step="0.1" value="">
+            <span class="unit">万元</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="dtiDisplay" class="callout callout-info" style="display:none">
+        DTI（月供/月收入）= <strong id="dtiVal">--%</strong>
+        &nbsp;|&nbsp; 安全线 ≤ 35%，理想 ≤ 20%
+      </div>
+    </div>
+    <div class="step-nav">
+      <button class="btn btn-secondary" onclick="prevStep(2)">← 上一步</button>
+      <button class="btn btn-primary" onclick="nextStep(2)">
+        下一步：资产储备
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 3: 资产储备 -->
+  <div class="step-content" id="step3">
+    <div class="step-header">
+      <h2>资产与现金储备</h2>
+      <p>现金缓冲能力是家庭抗风险的第一道防线，也是最常被忽视的维度</p>
+    </div>
+    <div class="step-body">
+
+      <div class="section-label">流动资产</div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>活期存款/余额宝
+            <span class="hint" data-tip="7天内可变现的流动资金，不包含股票和基金">💧 高流动</span>
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="cashSaving" placeholder="10" min="0" max="10000" step="0.5" value="">
+            <span class="unit">万元</span>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>理财/基金/股票
+            <span class="hint" data-tip="流动性较低，价格波动较大，不计入紧急储备">📊 中流动</span>
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="investments" placeholder="20" min="0" max="10000" step="1" value="">
+            <span class="unit">万元</span>
+          </div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>房产（市价）</label>
+          <div class="input-wrap">
+            <input type="number" id="property" placeholder="300" min="0" max="100000" step="10" value="">
+            <span class="unit">万元</span>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>其他资产</label>
+          <div class="input-wrap">
+            <input type="number" id="otherAssets" placeholder="0" min="0" max="10000" step="1" value="">
+            <span class="unit">万元</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="cashMonthsDisplay" class="callout callout-warn" style="display:none">
+        现金缓冲月数 = <strong id="cashMonthsVal">--</strong> 个月
+        &nbsp;|&nbsp; 安全线 ≥ 6个月，理想 ≥ 12个月
+      </div>
+
+    </div>
+    <div class="step-nav">
+      <button class="btn btn-secondary" onclick="prevStep(3)">← 上一步</button>
+      <button class="btn btn-primary" onclick="nextStep(3)">
+        下一步：保障现状
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 4: 保障现状 -->
+  <div class="step-content" id="step4">
+    <div class="step-header">
+      <h2>当前保障现状</h2>
+      <p>诚实填写是获得准确评分的关键——每一项都直接影响F4和F5维度分数</p>
+    </div>
+    <div class="step-body">
+
+      <div class="section-label">医疗保障（F4）</div>
+
+      <div class="field-group">
+        <label>社会医保状态</label>
+        <div class="radio-cards cols-3">
+          <label class="radio-card">
+            <input type="radio" name="socialInsurance" value="full" checked>
+            <div class="radio-card-body">
+              <span class="icon">✅</span>
+              <span class="label">在职社保</span>
+              <span class="sub">单位+个人缴纳</span>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="socialInsurance" value="self">
+            <div class="radio-card-body">
+              <span class="icon">🔄</span>
+              <span class="label">灵活就业社保</span>
+              <span class="sub">自行缴纳</span>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="socialInsurance" value="none">
+            <div class="radio-card-body">
+              <span class="icon">❌</span>
+              <span class="label">无社保</span>
+              <span class="sub">或仅农村医保</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label>重疾险保额
+            <span class="hint" data-tip="填写主要收入者的重疾险总保额（不含轻症）">主要收入者</span>
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="criticalCoverage" placeholder="0" min="0" max="2000" step="10" value="">
+            <span class="unit">万元</span>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>百万医疗险</label>
+          <div class="radio-cards cols-2" style="grid-template-columns:1fr 1fr">
+            <label class="radio-card">
+              <input type="radio" name="medicalIns" value="guaranteed">
+              <div class="radio-card-body">
+                <span class="icon">🛡️</span>
+                <span class="label">有·保证续保</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="medicalIns" value="normal">
+              <div class="radio-card-body">
+                <span class="icon">📋</span>
+                <span class="label">有·非保证续保</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="medicalIns" value="none" checked>
+              <div class="radio-card-body">
+                <span class="icon">❌</span>
+                <span class="label">无</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">寿险与意外险（F5）</div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>定期寿险保额
+            <span class="hint" data-tip="定期寿险（非终身寿险、非分红险）的死亡保额">刚需险种</span>
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="termLifeCoverage" placeholder="0" min="0" max="5000" step="50" value="">
+            <span class="unit">万元</span>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>意外险</label>
+          <div class="select-wrap">
+            <select id="accidentIns">
+              <option value="0">无意外险</option>
+              <option value="1">有，50万以下</option>
+              <option value="2">有，50万以上</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="step-nav">
+      <button class="btn btn-secondary" onclick="prevStep(4)">← 上一步</button>
+      <button class="btn btn-primary btn-lg" onclick="calcScore()">
+        ⚡ 立即计算我的FREM指数
+      </button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <!-- Score hero -->
+    <div class="results-hero">
+      <div class="score-display">
+        <div class="score-circle">
+          <svg viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/>
+            <circle id="scoreArc" cx="70" cy="70" r="58" fill="none" stroke="#00B894" stroke-width="10"
+              stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="364.4"
+              style="transition: stroke-dashoffset 1.2s ease-out"/>
+          </svg>
+          <div class="score-num" id="totalScoreNum">--</div>
+          <div class="score-max">/ 100</div>
+        </div>
+        <div class="score-meta">
+          <h2>FREM™ 家庭风险指数</h2>
+          <div class="level-badge" id="levelBadge">--</div>
+          <p id="levelDesc">正在计算中...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dimension grid -->
+    <div class="dim-grid" id="dimGrid"></div>
+
+    <!-- Radar -->
+    <div class="radar-wrap">
+      <canvas id="radarChart" width="320" height="320"></canvas>
+    </div>
+
+    <!-- Gap analysis -->
+    <div class="analysis-section">
+      <h3>风险缺口分析</h3>
+      <div id="gapCards"></div>
+    </div>
+
+    <!-- Stress test -->
+    <div class="stress-section">
+      <h3>收入中断压力测试</h3>
+      <p style="font-size:13px;color:var(--grey3);margin-bottom:16px">
+        模拟主要收入者完全丧失收入后，家庭现金流变化（基于你提交的数据计算）
+      </p>
+      <div class="stress-months" id="stressMonths"></div>
+      <div class="stress-note" id="stressNote"></div>
+    </div>
+
+    <!-- Action plan -->
+    <div class="action-section">
+      <h3>优先行动建议</h3>
+      <div id="actionItems"></div>
+    </div>
+
+    <!-- Pricing -->
+    <div class="pricing-section">
+      <h3>获取完整诊断报告</h3>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-card-header">
+            <div class="price-icon">📊</div>
+            <div class="price-name">基础报告</div>
+            <div class="price-amount">免费</div>
+            <div class="price-sub">当前页面已包含</div>
+          </div>
+          <div class="price-card-body">
+            <div class="price-feature">FREM五维评分</div>
+            <div class="price-feature">压力测试图表</div>
+            <div class="price-feature">3项优先行动建议</div>
+            <div class="price-feature">基础缺口分析</div>
+            <button class="price-cta" onclick="scrollToTop()">已获取 ✓</button>
+          </div>
+        </div>
+        <div class="price-card featured">
+          <div class="price-card-header">
+            <div class="price-icon">📄</div>
+            <div class="price-name">完整PDF报告</div>
+            <div class="price-amount">¥99</div>
+            <div class="price-sub">7页专业诊断报告</div>
+          </div>
+          <div class="price-card-body">
+            <div class="price-feature">完整基础报告内容</div>
+            <div class="price-feature">产品精选推荐（PSS评级）</div>
+            <div class="price-feature">12个月优化路径</div>
+            <div class="price-feature">年度保费预算规划</div>
+            <div class="price-feature">专属报告编号</div>
+            <button class="price-cta" onclick="gotoPay(99)">立即获取 →</button>
+          </div>
+        </div>
+        <div class="price-card">
+          <div class="price-card-header">
+            <div class="price-icon">🔍</div>
+            <div class="price-name">专家深度诊断</div>
+            <div class="price-amount">¥2999</div>
+            <div class="price-sub">60分钟视频+完整报告</div>
+          </div>
+          <div class="price-card-body">
+            <div class="price-feature">完整PDF报告</div>
+            <div class="price-feature">60分钟1对1视频诊断</div>
+            <div class="price-feature">7天后续微信咨询</div>
+            <div class="price-feature">产品投保陪同指导</div>
+            <div class="price-feature">每月50名额限制</div>
+            <button class="price-cta" onclick="gotoPay(2999)">预约报名 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-section">
+      <h3>分享给有同样困惑的朋友</h3>
+      <p>中国有超过1亿个家庭处于「有保险但结构错误」的状态<br>帮他们3分钟找到真正的保障漏洞</p>
+      <div class="cta-btns">
+        <button class="btn btn-primary" onclick="shareWx()">📱 分享到微信</button>
+        <button class="btn btn-ghost" onclick="copyLink()">🔗 复制链接</button>
+      </div>
+    </div>
+
+    <!-- Share bar -->
+    <div class="share-bar">
+      <p>FREM™ 家庭风险研究所 · 独立分析，非保险销售</p>
+      <div class="share-btns">
+        <button class="share-btn" onclick="window.print()">🖨️ 打印</button>
+        <button class="share-btn" onclick="startOver()">🔄 重新测算</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- main-card -->
+</div><!-- container -->
+
+<footer>
+  <p>© 2025 FREM™ 风险研究所 &nbsp;|&nbsp;
+  <a href="#">公众号</a> · <a href="#">隐私政策</a> · <a href="#">免责声明</a></p>
+  <p style="margin-top:6px">本工具仅供参考，不构成投资或法律建议。FREM™ 与任何保险公司无利益关联。</p>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   FREM™ Calculator Engine v2.0
+   ══════════════════════════════════════════════════════════════════════ */
+
+// ── State ────────────────────────────────────────────────────────────
+const D = {}; // collected data
+let currentStep = 1;
+
+// ── Step navigation ──────────────────────────────────────────────────
+function nextStep(from) {
+  if (!validateStep(from)) return;
+  collectStep(from);
+  if (from === 4) return; // calcScore handles this
+  showStep(from + 1);
+}
+function prevStep(from) { showStep(from - 1); }
+
+function showStep(n) {
+  currentStep = n;
+  document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.step-tab').forEach((tab, i) => {
+    tab.classList.remove('active','done');
+    if (i+1 < n) tab.classList.add('done');
+    if (i+1 === n) tab.classList.add('active');
+  });
+  const el = document.getElementById('step' + n);
+  if (el) { el.classList.add('active'); el.scrollIntoView({behavior:'smooth',block:'start'}); }
+}
+
+function validateStep(n) {
+  // Simple required field check
+  const checks = {
+    1: [() => {
+      const age = +document.getElementById('age').value;
+      if (!age || age < 18 || age > 70) { alert('请填写有效的年龄（18–70岁）'); return false; }
+      return true;
+    }],
+    2: [() => {
+      const inc = +document.getElementById('annualIncome').value;
+      if (!inc || inc <= 0) { alert('请填写家庭年收入'); return false; }
+      const exp = +document.getElementById('monthlyExpense').value;
+      if (!exp || exp <= 0) { alert('请填写家庭月支出'); return false; }
+
+      const expInput = document.getElementById('monthlyExpense');
+      const mortgage = +document.getElementById('monthlyMortgage').value || 0;
+      // 新增校验：总支出必须大于等于月供
+      if (exp < mortgage) {
+        alert('家庭月总支出应该大于月供金额');
+        expInput.value = ""; // 清空操作
+        expInput.focus();    // 聚焦方便重输
+        return false; 
+      }
+      return true;
+    }],
+    3: [() => {
+      const cash = document.getElementById('cashSaving').value;
+      if (cash === '') { alert('请填写活期存款金额（没有填0）'); return false; }
+      return true;
+    }],
+    4: [() => true],
+  };
+  return (checks[n] || [() => true]).every(fn => fn());
+}
+
+function collectStep(n) {
+  if (n === 1) {
+    D.age         = +document.getElementById('age').value || 35;
+    D.spouseAge   = +document.getElementById('spouseAge').value || 0;
+    D.occupation  = document.querySelector('[name=occupation]:checked')?.value || 'medium';
+    D.children    = document.querySelector('[name=children]:checked')?.value || '0';
+  }
+  if (n === 2) {
+    D.annualIncome     = +document.getElementById('annualIncome').value || 0;
+    D.monthlyIncome    = D.annualIncome / 12;
+    D.incomeSource     = +document.getElementById('incomeSource').value || 1;
+    D.mortgageBalance  = +document.getElementById('mortgageBalance').value || 0;
+    D.monthlyMortgage  = +document.getElementById('monthlyMortgage').value || 0;
+    D.otherDebt        = +document.getElementById('otherDebt').value || 0;
+    D.monthlyExpense   = +document.getElementById('monthlyExpense').value || 0;
+    D.totalDebt        = D.mortgageBalance + D.otherDebt;
+    D.dti              = D.monthlyIncome > 0 ? D.monthlyMortgage / D.monthlyIncome : 0;
+  }
+  if (n === 3) {
+    D.cashSaving   = +document.getElementById('cashSaving').value || 0;
+    D.investments  = +document.getElementById('investments').value || 0;
+    D.property     = +document.getElementById('property').value || 0;
+    D.otherAssets  = +document.getElementById('otherAssets').value || 0;
+    D.totalAssets  = D.cashSaving + D.investments + D.property + D.otherAssets;
+    D.cashMonths   = D.monthlyExpense > 0 ? D.cashSaving / D.monthlyExpense : 0;
+  }
+  if (n === 4) {
+    D.socialIns         = document.querySelector('[name=socialInsurance]:checked')?.value || 'full';
+    D.criticalCoverage  = +document.getElementById('criticalCoverage').value || 0;
+    D.medicalIns        = document.querySelector('[name=medicalIns]:checked')?.value || 'none';
+    D.termLifeCoverage  = +document.getElementById('termLifeCoverage').value || 0;
+    D.accidentIns       = +document.getElementById('accidentIns').value || 0;
+  }
+}
+
+// ── Live DTI & cash display ───────────────────────────────────────────
+document.getElementById('annualIncome').addEventListener('input', updateDTI);
+document.getElementById('monthlyMortgage').addEventListener('input', updateDTI);
+document.getElementById('cashSaving').addEventListener('input', updateCashMonths);
+document.getElementById('monthlyExpense').addEventListener('input', () => { updateDTI(); updateCashMonths(); });
+
+function updateDTI() {
+  const inc = +document.getElementById('annualIncome').value / 12;
+  const mort = +document.getElementById('monthlyMortgage').value;
+  const div = document.getElementById('dtiDisplay');
+  const val = document.getElementById('dtiVal');
+  if (inc > 0) {
+    const dti = (mort / inc * 100).toFixed(1);
+    val.textContent = dti + '%';
+    val.style.color = dti > 35 ? 'var(--red)' : dti > 25 ? 'var(--orange)' : 'var(--teal)';
+    div.style.display = 'block';
+    div.className = 'callout ' + (dti > 35 ? 'callout-warn' : 'callout-tip');
+  }
+}
+function updateCashMonths() {
+  const cash = +document.getElementById('cashSaving').value;
+  const exp  = +document.getElementById('monthlyExpense').value;
+  const div  = document.getElementById('cashMonthsDisplay');
+  const val  = document.getElementById('cashMonthsVal');
+  if (exp > 0) {
+    const months = (cash / exp).toFixed(1);
+    val.textContent = months + ' 个月';
+    val.style.color = months < 3 ? 'var(--red)' : months < 6 ? 'var(--orange)' : 'var(--teal)';
+    div.style.display = 'block';
+    div.className = 'callout ' + (months < 6 ? 'callout-warn' : 'callout-tip');
+  }
+}
+
+// ── FREM Scoring Engine ───────────────────────────────────────────────
+function calcScore() {
+  if (!validateStep(4)) return;
+  collectStep(4);
+  collectStep(1); collectStep(2); collectStep(3);
+
+  const scores = computeScores();
+  showResults(scores);
+}
+
+function computeScores() {
+  const s = {};
+
+  // ── F1: Income Stability (25 pts) ──
+  let f1 = 0;
+  // Base by occupation
+  f1 += { stable: 18, medium: 13, high: 9 }[D.occupation] || 13;
+  // Income sources
+  f1 += D.incomeSource >= 3 ? 5 : D.incomeSource === 2 ? 2 : 0;
+  // Age factor (peak earning age bonus)
+  if (D.age >= 35 && D.age <= 50) f1 += 2;
+  else if (D.age > 50) f1 -= 2;
+  f1 = Math.max(0, Math.min(25, f1));
+  s.F1 = { score: f1, max: 25, name: '收入稳定性' };
+
+  // ── F2: Debt Control (20 pts) ──
+  let f2 = 20;
+  // DTI deduction
+  if (D.dti > 0.5) f2 -= 12;
+  else if (D.dti > 0.4) f2 -= 9;
+  else if (D.dti > 0.35) f2 -= 6;
+  else if (D.dti > 0.25) f2 -= 3;
+  else if (D.dti > 0.2) f2 -= 1;
+  // Multiple debts
+  if (D.otherDebt > 0) f2 -= 3;
+  // No debt bonus
+  if (D.totalDebt === 0) f2 = 20;
+  f2 = Math.max(0, Math.min(20, f2));
+  s.F2 = { score: f2, max: 20, name: '负债可控性' };
+
+  // ── F3: Cash Buffer (20 pts) ──
+  let f3 = 0;
+  const cm = D.cashMonths;
+  if (cm >= 24) f3 = 20;
+  else if (cm >= 12) f3 = 17;
+  else if (cm >= 6)  f3 = 13;
+  else if (cm >= 3)  f3 = 8;
+  else if (cm >= 1)  f3 = 4;
+  s.F3 = { score: f3, max: 20, name: '现金缓冲' };
+
+  // ── F4: Medical Coverage (20 pts) ──
+  let f4 = 0;
+  // Social insurance base
+  f4 += { full: 5, self: 3, none: 0 }[D.socialIns] || 5;
+  // Medical insurance
+  f4 += { guaranteed: 6, normal: 3, none: 0 }[D.medicalIns] || 0;
+  // Critical illness coverage ratio
+  const critRatio = D.annualIncome > 0 ? D.criticalCoverage / D.annualIncome : 0;
+  if (critRatio >= 3)     f4 += 9;
+  else if (critRatio >= 2) f4 += 7;
+  else if (critRatio >= 1) f4 += 4;
+  else if (critRatio >= 0.5) f4 += 2;
+  f4 = Math.max(0, Math.min(20, f4));
+  s.F4 = { score: f4, max: 20, name: '医疗保障' };
+
+  // ── F5: Coverage Completeness (15 pts) ──
+  let f5 = 0;
+  // Term life: ideal = mortgage + 5y income
+  const idealTermLife = D.mortgageBalance + D.annualIncome * 5;
+  const termRatio = idealTermLife > 0 ? D.termLifeCoverage / idealTermLife : 1;
+  if (termRatio >= 1)      f5 += 8;
+  else if (termRatio >= 0.7) f5 += 5;
+  else if (termRatio >= 0.4) f5 += 3;
+  else if (termRatio > 0)   f5 += 1;
+  // Accident insurance
+  f5 += { 0: 0, 1: 3, 2: 5 }[D.accidentIns] || 0;
+  // Children bonus
+  if (D.children !== '0' && D.children !== 'elderly') f5 += 2;
+  f5 = Math.max(0, Math.min(15, f5));
+  s.F5 = { score: f5, max: 15, name: '保障完整性' };
+
+  const total = s.F1.score + s.F2.score + s.F3.score + s.F4.score + s.F5.score;
+  return { dims: s, total };
+}
+
+// ── Level config ─────────────────────────────────────────────────────
+const LEVELS = [
+  { min: 85, label: '结构稳健', color: '#059669', bg: '#ECFDF5', desc:
+    '你的家庭保障结构整体健康，各维度均衡。建议每年复盘一次，随收入增长动态调整保额。' },
+  { min: 70, label: '轻度风险', color: '#D97706', bg: '#FFFBEB', desc:
+    '大方向正确，但存在1–2个待改善的维度。优先处理得分最低的维度，风险可有效降低。' },
+  { min: 55, label: '中度风险', color: '#EA580C', bg: '#FFF7ED', desc:
+    '家庭存在明显保障缺口，建议在3–6个月内完成P1优先行动。若发生风险事件，现有保障覆盖不足。' },
+  { min: 40, label: '高度风险', color: '#DC2626', bg: '#FFF1F2', desc:
+    '多个维度评分偏低，家庭抗风险能力较弱。建议尽快进行专业诊断，系统性重建保障结构。' },
+  { min:  0, label: '严重失衡', color: '#7F1D1D', bg: '#FEE2E2', desc:
+    '家庭保障结构存在严重漏洞，单一风险事件可能导致重大财务危机。强烈建议立即进行深度诊断。' },
+];
+
+function getLevel(score) {
+  return LEVELS.find(l => score >= l.min) || LEVELS[LEVELS.length - 1];
+}
+
+// ── Render results ────────────────────────────────────────────────────
+function showResults(scores) {
+  // Hide steps, show results
+  document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.step-tab').forEach(tab => tab.classList.add('done'));
+  const results = document.getElementById('results');
+  results.style.display = 'block';
+  results.classList.add('fade-up');
+  results.scrollIntoView({ behavior:'smooth', block:'start' });
+
+  const { dims, total } = scores;
+  const level = getLevel(total);
+
+  // Score circle animation
+  setTimeout(() => {
+    document.getElementById('totalScoreNum').textContent = total;
+    const circ = 2 * Math.PI * 58;
+    const offset = circ * (1 - total / 100);
+    const arc = document.getElementById('scoreArc');
+    arc.style.stroke = level.color;
+    arc.style.strokeDashoffset = offset;
+  }, 100);
+
+  // Level badge
+  const badge = document.getElementById('levelBadge');
+  badge.textContent = level.label;
+  badge.style.background = level.bg;
+  badge.style.color = level.color;
+  document.getElementById('levelDesc').textContent = level.desc;
+
+  // Dim grid
+  const dimColors = {
+    F1: '#00B894', F2: '#D97706', F3: '#DC2626', F4: '#1D4ED8', F5: '#6D28D9'
+  };
+  const dimLevels = (pct) => pct >= 80 ? '结构稳健' : pct >= 60 ? '轻度风险' : pct >= 45 ? '中度风险' : '高度风险';
+  const dimLevelColors = (pct) => pct >= 80 ? '#059669' : pct >= 60 ? '#D97706' : pct >= 45 ? '#EA580C' : '#DC2626';
+
+  const grid = document.getElementById('dimGrid');
+  grid.innerHTML = '';
+  Object.entries(dims).forEach(([key, dim]) => {
+    const pct = Math.round(dim.score / dim.max * 100);
+    const c = dimColors[key];
+    const card = document.createElement('div');
+    card.className = 'dim-card';
+    card.innerHTML = `
+      <div class="dim-name">${key} ${dim.name}</div>
+      <div class="dim-score" style="color:${c}">${dim.score}</div>
+      <div style="font-size:10px;color:rgba(255,255,255,.4);margin-bottom:8px">/ ${dim.max}</div>
+      <div class="dim-bar"><div class="dim-bar-fill" style="background:${c};width:0%" data-pct="${pct}"></div></div>
+      <div class="dim-level" style="color:${dimLevelColors(pct)}">${dimLevels(pct)}</div>`;
+    grid.appendChild(card);
+  });
+  // animate bars
+  setTimeout(() => {
+    grid.querySelectorAll('.dim-bar-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 200);
+
+  // Radar chart
+  drawRadar(dims);
+
+  // Gap analysis
+  renderGaps(dims, total);
+
+  // Stress test
+  renderStress();
+
+  // Actions
+  renderActions(dims);
+}
+
+// ── Radar canvas ──────────────────────────────────────────────────────
+function drawRadar(dims) {
+  const canvas = document.getElementById('radarChart');
+  const ctx = canvas.getContext('2d');
+  const cx = 160, cy = 160, r = 110;
+  const keys = Object.keys(dims);
+  const n = keys.length;
+  const angles = keys.map((_, i) => (i / n) * 2 * Math.PI - Math.PI / 2);
+
+  ctx.clearRect(0, 0, 320, 320);
+
+  // BG
+  ctx.fillStyle = '#F5F7FA';
+  ctx.fillRect(0, 0, 320, 320);
+
+  // Grid rings
+  [0.25, 0.5, 0.75, 1.0].forEach(frac => {
+    ctx.beginPath();
+    angles.forEach((a, i) => {
+      const x = cx + r * frac * Math.cos(a);
+      const y = cy + r * frac * Math.sin(a);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.strokeStyle = '#CBD5E1';
+    ctx.lineWidth = frac === 1 ? 1.5 : 0.8;
+    ctx.setLineDash([4, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  // Axes
+  angles.forEach(a => {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+    ctx.strokeStyle = '#CBD5E1';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  });
+
+  // Data polygon
+  const pts = keys.map((key, i) => {
+    const pct = dims[key].score / dims[key].max;
+    return [cx + r * pct * Math.cos(angles[i]), cy + r * pct * Math.sin(angles[i])];
+  });
+
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(29,78,216,.15)';
+  ctx.fill();
+  ctx.strokeStyle = '#1D4ED8';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Dots + pct labels
+  pts.forEach(([x, y], i) => {
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, 2 * Math.PI);
+    ctx.fillStyle = '#1D4ED8';
+    ctx.fill();
+
+    const pct = Math.round(dims[keys[i]].score / dims[keys[i]].max * 100);
+    ctx.fillStyle = '#1A3550';
+    ctx.font = 'bold 10px Syne, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const la = angles[i];
+    const lx = cx + (r * dims[keys[i]].score / dims[keys[i]].max + 20) * Math.cos(la);
+    const ly = cy + (r * dims[keys[i]].score / dims[keys[i]].max + 20) * Math.sin(la);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(lx - 14, ly - 9, 28, 18);
+    ctx.fillStyle = '#1D4ED8';
+    ctx.fillText(pct + '%', lx, ly);
+  });
+
+  // Labels
+  ctx.font = 'bold 11px Syne, sans-serif';
+  keys.forEach((key, i) => {
+    const a = angles[i];
+    const lx = cx + (r + 24) * Math.cos(a);
+    const ly = cy + (r + 24) * Math.sin(a);
+    ctx.fillStyle = '#1A3550';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(dims[key].name, lx, ly);
+  });
+}
+
+// ── Gap analysis ──────────────────────────────────────────────────────
+function renderGaps(dims, total) {
+  const gaps = [];
+
+  if (dims.F3.score < 10) {
+    const months = D.cashMonths.toFixed(1);
+    const need = Math.max(0, (6 - D.cashMonths) * D.monthlyExpense).toFixed(1);
+    gaps.push({
+      color: '#DC2626', bg: '#FFF1F2', title: '⚠ F3 现金缓冲不足',
+      body: `当前现金覆盖 <strong>${months} 个月</strong>支出，低于安全线6个月。
+             建议将活期储备补充至 <strong>${(D.monthlyExpense * 6).toFixed(1)}万元</strong>，
+             还需补充约 <strong>${need}万元</strong>。
+             紧急行动：每月储蓄不低于5000元，优先于任何投资。`
+    });
+  }
+
+  if (dims.F5.score < 8) {
+    const idealLife = (D.mortgageBalance + D.annualIncome * 5).toFixed(0);
+    const gap = Math.max(0, +idealLife - D.termLifeCoverage).toFixed(0);
+    gaps.push({
+      color: '#DC2626', bg: '#FFF1F2', title: '⚠ F5 定期寿险严重缺口',
+      body: `建议定期寿险保额：<strong>${idealLife}万元</strong>（房贷${D.mortgageBalance}万 + 5年收入${(D.annualIncome*5).toFixed(0)}万）。
+             当前实际保额：${D.termLifeCoverage}万。缺口：<strong>${gap}万元</strong>。
+             ${gap > 0 ? `500万/30年定寿，参考年保费约<strong>1.2–1.8万元</strong>，性价比极高。` : ''}`
+    });
+  }
+
+  if (dims.F4.score < 12) {
+    const critNeed = (D.annualIncome * 2).toFixed(0);
+    const critGap  = Math.max(0, +critNeed - D.criticalCoverage).toFixed(0);
+    gaps.push({
+      color: '#EA580C', bg: '#FFF7ED', title: '⚡ F4 重疾险覆盖不足',
+      body: `重疾险建议保额：年收入2–3倍 = <strong>${critNeed}–${(D.annualIncome*3).toFixed(0)}万元</strong>。
+             ${D.medicalIns === 'none' ? '⚠ 未配置百万医疗险，应优先于重疾险补充保证续保版本。<br>' : ''}
+             ${critGap > 0 ? `重疾险缺口约<strong>${critGap}万元</strong>。100万保额参考年保费约1.2–2万元。` : '重疾险保额基本达标。'}`
+    });
+  }
+
+  if (dims.F1.score < 15) {
+    gaps.push({
+      color: '#D97706', bg: '#FFFBEB', title: '💡 F1 收入稳定性有待提升',
+      body: `当前主要依赖单一来源收入，抗裁员/降薪风险较低。
+             建议发展第二收入来源（知识付费/顾问/投资收益），使单一来源占比降至70%以下。
+             副业收入达到月收入15%以上，F1得分可提升约5分。`
+    });
+  }
+
+  if (gaps.length === 0) {
+    gaps.push({
+      color: '#059669', bg: '#ECFDF5', title: '✅ 保障结构整体良好',
+      body: '你的家庭保障结构覆盖较为全面，各维度均衡。建议每年进行一次保障复盘，随收入和负债变化动态调整保额。'
+    });
+  }
+
+  const container = document.getElementById('gapCards');
+  container.innerHTML = gaps.map(g => `
+    <div class="gap-card">
+      <div class="gap-card-header" style="background:${g.bg};color:${g.color}">
+        <div class="dot" style="background:${g.color}"></div>
+        ${g.title}
+      </div>
+      <div class="gap-card-body">${g.body}</div>
+    </div>`).join('');
+}
+
+// ── Stress test ───────────────────────────────────────────────────────
+function renderStress() {
+  const months = [1, 3, 6, 12, 18, 24];
+  const initial = D.cashSaving;
+  const monthly_out = D.monthlyExpense;
+  const maxBar = 80;
+
+  let allVals = months.map(m => initial - m * monthly_out);
+  const maxAbs = Math.max(...allVals.map(Math.abs), initial, 1);
+
+  const container = document.getElementById('stressMonths');
+  container.innerHTML = months.map((m, i) => {
+    const val = allVals[i];
+    const isPos = val >= 0;
+    const h = Math.round(Math.abs(val) / maxAbs * maxBar);
+    const color = isPos ? 'var(--accent)' : 'var(--red)';
+    return `<div class="stress-bar-item">
+      <div class="stress-bar-wrap">
+        <div class="stress-bar ${isPos ? 'positive' : 'negative'}" style="height:${Math.max(h,4)}px"></div>
+      </div>
+      <div class="stress-bar-val" style="color:${color}">${val >= 0 ? '+' : ''}${val.toFixed(1)}万</div>
+      <div class="stress-bar-month">第${m}月</div>
+    </div>`;
+  }).join('');
+
+  const breakMonth = initial / monthly_out;
+  const noteEl = document.getElementById('stressNote');
+  if (breakMonth < 6) {
+    noteEl.innerHTML = `⚠ <strong>仅靠现金储备，约 ${breakMonth.toFixed(1)} 个月后资金耗尽。</strong>
+      配置150万重疾险后，确诊即赔付相当于延长现金流 ${(150/monthly_out).toFixed(0)} 个月。`;
+    noteEl.style.borderLeft = '4px solid var(--red)';
+    noteEl.style.background = '#FFF1F2';
+  } else {
+    noteEl.innerHTML = `✅ 现金储备可支撑 ${breakMonth.toFixed(1)} 个月，超过安全线。
+      进一步优化：配置重疾险可将现金流安全期延长至 ${(breakMonth + 150/monthly_out).toFixed(0)} 个月。`;
+    noteEl.style.borderLeft = '4px solid var(--accent)';
+    noteEl.style.background = '#ECFDF5';
+  }
+}
+
+// ── Action plan ───────────────────────────────────────────────────────
+function renderActions(dims) {
+  const actions = [];
+
+  // P1: Cash
+  if (dims.F3.score < 13) {
+    actions.push({
+      n: 1, priority: 'P1 立即行动',
+      title: '补足现金储备至6个月支出',
+      desc: `目标：${(D.monthlyExpense * 6).toFixed(1)}万元。当前：${D.cashSaving}万元。` +
+            `每月定额储蓄 ${Math.max(3000, Math.round(D.monthlyIncome * 0.1 * 10000)).toLocaleString()} 元，优先于任何投资。`
+    });
+  }
+
+  // P1: Term life
+  const idealLife = D.mortgageBalance + D.annualIncome * 5;
+  if (D.termLifeCoverage < idealLife * 0.7 && idealLife > 0) {
+    actions.push({
+      n: 2, priority: 'P1 立即行动',
+      title: `配置定期寿险（缺口：${(idealLife - D.termLifeCoverage).toFixed(0)}万）`,
+      desc: `推荐保额：${idealLife.toFixed(0)}万，30年期，参考年保费约1.2–1.8万元。优先于重疾险。`
+    });
+  }
+
+  // P2: Medical
+  if (D.medicalIns === 'none') {
+    actions.push({
+      n: 3, priority: 'P2 近期行动',
+      title: '补充保证续保百万医疗险',
+      desc: '推荐保证续保至70岁以上版本，参考年保费约2500–4500元/人。避免未来因健康变化被拒保的风险。'
+    });
+  }
+
+  // P2: Critical
+  const critNeed = D.annualIncome * 2;
+  if (D.criticalCoverage < critNeed) {
+    actions.push({
+      n: 4, priority: 'P2 近期行动',
+      title: `补充重疾险（缺口：${(critNeed - D.criticalCoverage).toFixed(0)}万）`,
+      desc: `建议保额：${critNeed.toFixed(0)}万（2倍年收入）。优先选择轻中重三档赔付型。参考年保费约1.5–2.5万元。`
+    });
+  }
+
+  // P3: Review
+  actions.push({
+    n: actions.length + 1, priority: 'P3 年度规划',
+    title: '建立年度保障复盘机制',
+    desc: '每年随收入/负债/资产变化调整保额和结构。推荐使用FREM年度顾问服务，保障结构持续优化。'
+  });
+
+  const container = document.getElementById('actionItems');
+  container.innerHTML = actions.slice(0, 4).map(a => `
+    <div class="action-item">
+      <div class="action-num">${a.n}</div>
+      <div class="action-text">
+        <strong>${a.priority}  ·  ${a.title}</strong>
+        <span>${a.desc}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ── Utility ───────────────────────────────────────────────────────────
+function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function startOver() { location.reload(); }
+function shareWx() { alert('请长按页面分享给微信好友，或分享到朋友圈 📱'); }
+function copyLink() {
+  navigator.clipboard?.writeText(location.href).then(() => alert('链接已复制！'));
+}
+function gotoPay(amount) {
+  // 实际部署时替换为支付链接
+  alert(`即将跳转至支付页面（¥${amount}元）\n\n实际部署时接入微信支付或支付宝`);
+}
+</script>
+</body>
+</html>
